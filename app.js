@@ -5,6 +5,38 @@
 (function () {
   'use strict';
 
+  // 다국어: i18n.js(화면 문구) · i18n-content.js(24문항·유형) — 한국어 원문은 아래 상수에 그대로 두고
+  // 번역이 없을 때(또는 ko)는 한국어 원문을 fallback 으로 쓴다. localStorage 는 쓰지 않는다.
+  var I18N = window.AttachmentI18n || null;
+  function T(key, vars, fallback) {
+    return I18N ? I18N.t(key, vars, fallback) : (fallback !== undefined ? fallback : key);
+  }
+  function langNow() { return I18N ? I18N.getLang() : 'ko'; }
+  function itemText(i) { return T('questions.' + i, null, ITEMS[i].text); }
+  function scaleLabel(v) { return T('scale.' + v, null, SCALE[v].label); }
+  function bandLabel(level) { return T('band.' + level, null, BANDS[level].label); }
+  function axisName(axis) { return T('axis.' + axis + '.name', null, AXIS_INFO[axis].ko); }
+  function axisEn(axis) { return T('axis.' + axis + '.en', null, AXIS_INFO[axis].en); }
+  function axisDesc(axis) { return T('axis.' + axis + '.desc', null, AXIS_INFO[axis].desc); }
+  function quadName(code) { return T('type.' + code + '.name', null, TYPES[code].name); }
+  function typeBadge(code) { return T('type.' + code + '.badge', null, TYPES[code].name.slice(0, 2)); }
+  function typeOf(code) {
+    var b = TYPES[code];
+    return {
+      code: code,
+      name: T('types.' + code + '.name', null, b.name),
+      en: b.en,
+      axes: T('types.' + code + '.axes', null, b.axes),
+      color: b.color,
+      shortDesc: T('types.' + code + '.shortDesc', null, b.shortDesc),
+      tagline: T('types.' + code + '.tagline', null, b.tagline),
+      me: T('types.' + code + '.me', null, b.me),
+      strengths: [0, 1, 2].map(function (k) { return T('types.' + code + '.strengths.' + k, null, b.strengths[k]); }),
+      cautions: [0, 1].map(function (k) { return T('types.' + code + '.cautions.' + k, null, b.cautions[k]); }),
+      tips: [0, 1].map(function (k) { return T('types.' + code + '.tips.' + k, null, b.tips[k]); })
+    };
+  }
+
   var AXES = ['ANX', 'AVO'];
 
   var AXIS_INFO = {
@@ -292,7 +324,7 @@
     views.forEach(function (v) { v.hidden = (v.getAttribute('data-view') !== name); });
     document.body.setAttribute('data-view', name);
     if (name === 'home') {
-      document.title = DEFAULT_TITLE;
+      document.title = T('meta.title', null, DEFAULT_TITLE);
     }
     try {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -309,7 +341,7 @@
 
   function goHome() {
     if (currentView === 'test' && answers.some(function (a) { return a !== null; })) {
-      if (!window.confirm('검사 중이에요. 처음 화면으로 나가면 답변이 사라져요. 나갈까요?')) return;
+      if (!window.confirm(T('js.confirm.leaveTest', null, '검사 중이에요. 처음 화면으로 나가면 답변이 사라져요. 나갈까요?'))) return;
     }
     clearAnswers();
     currentSums = null;
@@ -321,7 +353,7 @@
 
   function startTest() {
     if (currentView !== 'test' && answers.some(function (a) { return a !== null; })) {
-      if (!window.confirm('이전 응답이 있어요. 처음부터 다시 시작할까요?')) return;
+      if (!window.confirm(T('js.confirm.restartOld', null, '이전 응답이 있어요. 처음부터 다시 시작할까요?'))) return;
     }
     clearAnswers();
     currentSums = null;
@@ -350,7 +382,7 @@
       dot.setAttribute('aria-hidden', 'true');
       var label = document.createElement('span');
       label.className = 'option-label';
-      label.textContent = sc.label;
+      label.textContent = scaleLabel(sc.v);
       var num = document.createElement('span');
       num.className = 'option-num';
       num.setAttribute('aria-hidden', 'true');
@@ -375,6 +407,13 @@
         e.preventDefault();
         optionEls[next].focus();
       }
+    });
+  }
+
+  function refreshOptionLabels() {
+    optionEls.forEach(function (el, i) {
+      var label = el.querySelector('.option-label');
+      if (label) label.textContent = scaleLabel(i);
     });
   }
 
@@ -408,11 +447,11 @@
     qProgressFill.style.width = (((i + 1) / TOTAL) * 100).toFixed(2) + '%';
 
     qNumber.textContent = String(i + 1);
-    qText.textContent = item.text;
+    qText.textContent = itemText(i);
     updateOptions();
 
     btnPrev.disabled = (i === 0);
-    btnNext.textContent = (i === TOTAL - 1) ? '결과 보기' : '다음';
+    btnNext.textContent = (i === TOTAL - 1) ? T('test.result', null, '결과 보기') : T('test.next', null, '다음');
 
     // 문항 전환 애니메이션 재시작
     qCard.style.animation = 'none';
@@ -457,7 +496,7 @@
     if (firstUnanswered !== -1) {
       var missing = answers.filter(function (a) { return a === null; }).length;
       goTo(firstUnanswered);
-      showNote('답하지 않은 문항이 ' + missing + '개 있어요. ' + (firstUnanswered + 1) + '번 문항부터 답해 주세요.');
+      showNote(T('js.q.missing', { n: missing, i: firstUnanswered + 1 }, '답하지 않은 문항이 ' + missing + '개 있어요. ' + (firstUnanswered + 1) + '번 문항부터 답해 주세요.'));
       return;
     }
     finishTest();
@@ -476,10 +515,10 @@
   /* ---------- result ---------- */
 
   function bandPill(level) {
-    return '<span class="band-pill band-' + level + '">' + BANDS[level].label + '</span>';
+    return '<span class="band-pill band-' + level + '">' + bandLabel(level) + '</span>';
   }
 
-  function axisKo(axis) { return AXIS_INFO[axis].ko; }
+  function axisKo(axis) { return axisName(axis); }
 
   function quadrantTint(code, opacity) {
     return 'fill="' + TYPES[code].color + '" fill-opacity="' + opacity + '"';
@@ -513,10 +552,10 @@
 
     // 사분면 이름
     var labels = [
-      { code: 'avoidant', name: '회피형', sub: '불안↓ 회피↑', x: px0 + 10, y: py0 + 22, anchor: 'start' },
-      { code: 'fearful',  name: '혼란형', sub: '불안↑ 회피↑', x: px1 - 10, y: py0 + 22, anchor: 'end' },
-      { code: 'secure',   name: '안정형', sub: '불안↓ 회피↓', x: px0 + 10, y: py1 - 30, anchor: 'start' },
-      { code: 'anxious',  name: '불안형', sub: '불안↑ 회피↓', x: px1 - 10, y: py1 - 30, anchor: 'end' }
+      { code: 'avoidant', name: quadName('avoidant'), sub: T('quad.sub.avoidant', null, '불안↓ 회피↑'), x: px0 + 10, y: py0 + 22, anchor: 'start' },
+      { code: 'fearful',  name: quadName('fearful'),  sub: T('quad.sub.fearful', null, '불안↑ 회피↑'),  x: px1 - 10, y: py0 + 22, anchor: 'end' },
+      { code: 'secure',   name: quadName('secure'),   sub: T('quad.sub.secure', null, '불안↓ 회피↓'),   x: px0 + 10, y: py1 - 30, anchor: 'start' },
+      { code: 'anxious',  name: quadName('anxious'),  sub: T('quad.sub.anxious', null, '불안↑ 회피↓'),  x: px1 - 10, y: py1 - 30, anchor: 'end' }
     ];
     labels.forEach(function (lb) {
       var on = lb.code === an.primary || an.neighbors.indexOf(lb.code) !== -1;
@@ -526,18 +565,18 @@
     });
 
     // 축 이름 (아래: 불안, 왼쪽: 회피)
-    parts.push('<text x="' + (px0 + size / 2) + '" y="' + (py1 + 28) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#584A4E">불안 →</text>');
-    parts.push('<text x="' + px0 + '" y="' + (py1 + 28) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="#8A7B7F">낮음</text>');
-    parts.push('<text x="' + px1 + '" y="' + (py1 + 28) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#8A7B7F">높음</text>');
-    parts.push('<text x="' + (px0 - 26) + '" y="' + (py0 + size / 2) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#584A4E" transform="rotate(-90 ' + (px0 - 26) + ' ' + (py0 + size / 2) + ')">회피 →</text>');
-    parts.push('<text x="' + (px0 - 8) + '" y="' + (py1 + 2) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#8A7B7F">낮음</text>');
-    parts.push('<text x="' + (px0 - 8) + '" y="' + (py0 + 12) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#8A7B7F">높음</text>');
+    parts.push('<text x="' + (px0 + size / 2) + '" y="' + (py1 + 28) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#584A4E">' + T('quad.anxAxis', null, '불안 →') + '</text>');
+    parts.push('<text x="' + px0 + '" y="' + (py1 + 28) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="#8A7B7F">' + T('quad.low', null, '낮음') + '</text>');
+    parts.push('<text x="' + px1 + '" y="' + (py1 + 28) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#8A7B7F">' + T('quad.high', null, '높음') + '</text>');
+    parts.push('<text x="' + (px0 - 26) + '" y="' + (py0 + size / 2) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#584A4E" transform="rotate(-90 ' + (px0 - 26) + ' ' + (py0 + size / 2) + ')">' + T('quad.avoAxis', null, '회피 →') + '</text>');
+    parts.push('<text x="' + (px0 - 8) + '" y="' + (py1 + 2) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#8A7B7F">' + T('quad.low', null, '낮음') + '</text>');
+    parts.push('<text x="' + (px0 - 8) + '" y="' + (py0 + 12) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#8A7B7F">' + T('quad.high', null, '높음') + '</text>');
 
     // 내 위치
     var dx = xOf(an.anxPct), dy = yOf(an.avoPct);
     parts.push('<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="19" fill="#8F2444" fill-opacity="0.16"/>');
     parts.push('<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="11" fill="#8F2444" stroke="#FFFDF9" stroke-width="3"/>');
-    parts.push('<text x="' + dx.toFixed(1) + '" y="' + (dy + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFDF9">나</text>');
+    parts.push('<text x="' + dx.toFixed(1) + '" y="' + (dy + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFDF9">' + T('quad.me', null, '나') + '</text>');
 
     parts.push('</svg>');
     return parts.join('');
@@ -547,14 +586,15 @@
     return AXES.map(function (axis) {
       var pct = axis === 'ANX' ? an.anxPct : an.avoPct;
       var level = axis === 'ANX' ? an.anxLevel : an.avoLevel;
-      var info = AXIS_INFO[axis];
+      var name = axisName(axis);
+      var en = axisEn(axis);
       return '' +
         '<div class="axis-row">' +
           '<div class="axis-head">' +
-            '<span class="axis-name">' + info.ko + ' <small>' + info.en + '</small></span>' +
+            '<span class="axis-name">' + name + (en ? ' <small>' + en + '</small>' : '') + '</span>' +
             '<span class="axis-val"><b>' + pct + '</b> / 100 ' + bandPill(level) + '</span>' +
           '</div>' +
-          '<div class="axis-track" role="img" aria-label="' + info.ko + ' ' + pct + '점, ' + BANDS[level].label + '">' +
+          '<div class="axis-track" role="img" aria-label="' + T('js.res.axisAria', { axis: name, pct: pct, band: bandLabel(level) }, name + ' ' + pct + '점, ' + BANDS[level].label) + '">' +
             '<span class="axis-zone" aria-hidden="true"></span>' +
             '<span class="axis-fill axis-' + axis.toLowerCase() + '" style="width:' + pct + '%"></span>' +
           '</div>' +
@@ -563,7 +603,7 @@
   }
 
   function typeBlockHTML(code, roleLabel, isPrimary, compact) {
-    var t = TYPES[code];
+    var t = typeOf(code);
     var cls = 'type-card' + (isPrimary ? '' : ' type-card-secondary') + (compact ? ' type-card-compact' : '');
     var lists = '';
     if (!compact) {
@@ -572,17 +612,17 @@
       var tips = t.tips.map(function (x, i) { return '<li><span class="tip-num" aria-hidden="true">' + (i + 1) + '</span><span>' + x + '</span></li>'; }).join('');
       lists = '' +
         '<div class="type-lists">' +
-          '<div class="list-col good"><h3>강점 <span class="count">3</span></h3><ul>' + strengths + '</ul></div>' +
-          '<div class="list-col care"><h3>조심할 점 <span class="count">2</span></h3><ul>' + cautions + '</ul></div>' +
-          '<div class="list-col tips"><h3>오늘의 팁 <span class="count">2</span></h3><ul>' + tips + '</ul></div>' +
+          '<div class="list-col good"><h3>' + T('js.res.listStrengths', null, '강점') + ' <span class="count">3</span></h3><ul>' + strengths + '</ul></div>' +
+          '<div class="list-col care"><h3>' + T('js.res.listCautions', null, '조심할 점') + ' <span class="count">2</span></h3><ul>' + cautions + '</ul></div>' +
+          '<div class="list-col tips"><h3>' + T('js.res.listTips', null, '오늘의 팁') + ' <span class="count">2</span></h3><ul>' + tips + '</ul></div>' +
         '</div>';
     }
     return '' +
-      '<section class="' + cls + '" aria-label="' + t.name + ' 해설" data-type="' + code + '">' +
+      '<section class="' + cls + '" aria-label="' + T('js.res.typeAria', { name: t.name }, t.name + ' 해설') + '" data-type="' + code + '">' +
         '<p class="type-eyebrow">' + roleLabel + ' · ' + t.axes + '</p>' +
         '<h2 class="type-name">' + t.name + '</h2>' +
         '<p class="type-tagline">' + t.tagline + '</p>' +
-        '<h3 class="type-subhead">관계에서의 나</h3>' +
+        '<h3 class="type-subhead">' + T('js.res.typeMe', null, '관계에서의 나') + '</h3>' +
         '<p class="type-summary">' + t.me + '</p>' +
         lists +
       '</section>';
@@ -595,20 +635,25 @@
     currentAnalysis = an;
     isSharedView = !!opts.shared;
 
-    var primary = TYPES[an.primary];
+    var primary = typeOf(an.primary);
     var nei = an.neighbors;
 
     // 머리말
+    var between2 = T('js.res.between2', null, '두 유형 사이');
+    var between4 = T('js.res.between4', null, '네 유형 사이');
     var eyebrow;
-    if (opts.shared) eyebrow = '공유받은 애착유형' + (an.borderline ? ' · 두 유형 사이' : '');
-    else if (an.borderline) eyebrow = '나의 애착유형 · 두 유형 사이';
-    else eyebrow = '나의 애착유형 · ' + AXIS_INFO.ANX.ko + (an.anxHigh ? ' 높음' : ' 낮음') + ' · ' + AXIS_INFO.AVO.ko + (an.avoHigh ? ' 높음' : ' 낮음');
+    if (opts.shared) eyebrow = T('js.res.sharedEyebrow', null, '공유받은 애착유형') + (an.borderline ? ' · ' + between2 : '');
+    else if (an.borderline) eyebrow = T('js.res.myEyebrowBorder', null, '나의 애착유형 · 두 유형 사이');
+    else eyebrow = T('js.res.myEyebrow', {
+      anx: axisName('ANX'), anxSide: an.anxHigh ? T('band.highSide', null, '높음') : T('band.lowSide', null, '낮음'),
+      avo: axisName('AVO'), avoSide: an.avoHigh ? T('band.highSide', null, '높음') : T('band.lowSide', null, '낮음')
+    }, '나의 애착유형 · ' + axisName('ANX') + (an.anxHigh ? ' 높음' : ' 낮음') + ' · ' + axisName('AVO') + (an.avoHigh ? ' 높음' : ' 낮음'));
     resEyebrow.textContent = eyebrow;
 
     if (nei.length === 1) {
-      resTitle.textContent = primary.name + ' · ' + TYPES[nei[0]].name + ' 사이';
+      resTitle.textContent = T('js.res.titleOne', { a: primary.name, b: typeOf(nei[0]).name }, primary.name + ' · ' + typeOf(nei[0]).name + ' 사이');
     } else if (nei.length > 1) {
-      resTitle.textContent = primary.name + ' · 두 유형 사이';
+      resTitle.textContent = T('js.res.titleMany', { a: primary.name }, primary.name + ' · 두 유형 사이');
     } else {
       resTitle.textContent = primary.name;
     }
@@ -619,12 +664,14 @@
       var borderAxis = an.anxLevel === 'B' ? 'ANX' : 'AVO';
       var borderPct = borderAxis === 'ANX' ? an.anxPct : an.avoPct;
       resMatch.hidden = false;
-      resMatch.textContent = AXIS_INFO[borderAxis].ko + '가 경계 구간(' + borderPct + '점)에 걸쳐 있어요. ' +
-        primary.name + '과 ' + TYPES[n].name + ' 사이로 볼 수 있어, 두 유형의 해설을 함께 담았어요.';
+      resMatch.textContent = T('js.res.matchOne', {
+        axis: axisName(borderAxis), pct: borderPct, a: primary.name, b: typeOf(n).name
+      }, axisName(borderAxis) + '가 경계 구간(' + borderPct + '점)에 걸쳐 있어요. ' + primary.name + '과 ' + typeOf(n).name + ' 사이로 볼 수 있어, 두 유형의 해설을 함께 담았어요.');
     } else if (nei.length > 1) {
       resMatch.hidden = false;
-      resMatch.textContent = '불안(' + an.anxPct + '점)과 회피(' + an.avoPct + '점)가 모두 경계 구간(46~54)에 걸쳐 있어요. ' +
-        '한쪽으로 단정하기 어려운 ' + primary.name + ' 쪽 경향으로 보며, 네 유형 사이에 있는 것으로 볼 수 있어요.';
+      resMatch.textContent = T('js.res.matchMany', {
+        anx: an.anxPct, avo: an.avoPct, primary: primary.name
+      }, '불안(' + an.anxPct + '점)과 회피(' + an.avoPct + '점)가 모두 경계 구간(46~54)에 걸쳐 있어요. 한쪽으로 단정하기 어려운 ' + primary.name + ' 쪽 경향으로 보며, 네 유형 사이에 있는 것으로 볼 수 있어요.');
     } else {
       resMatch.hidden = true;
       resMatch.textContent = '';
@@ -632,60 +679,66 @@
 
     // 칩
     var chips = [];
-    chips.push('<span class="chip chip-axis">불안 ' + an.anxPct + '점 · ' + BANDS[an.anxLevel].label + '</span>');
-    chips.push('<span class="chip chip-axis">회피 ' + an.avoPct + '점 · ' + BANDS[an.avoLevel].label + '</span>');
-    if (an.borderline) chips.push('<span class="chip chip-near">' + (nei.length === 1 ? '두 유형 사이' : '네 유형 사이') + '</span>');
+    chips.push('<span class="chip chip-axis">' + T('js.res.chipAxis', { axis: axisName('ANX'), pct: an.anxPct, band: bandLabel(an.anxLevel) }, '불안 ' + an.anxPct + '점 · ' + bandLabel(an.anxLevel)) + '</span>');
+    chips.push('<span class="chip chip-axis">' + T('js.res.chipAxis', { axis: axisName('AVO'), pct: an.avoPct, band: bandLabel(an.avoLevel) }, '회피 ' + an.avoPct + '점 · ' + bandLabel(an.avoLevel)) + '</span>');
+    if (an.borderline) chips.push('<span class="chip chip-near">' + (nei.length === 1 ? between2 : between4) + '</span>');
     resChips.innerHTML = chips.join('');
 
     resSharedNote.hidden = !opts.shared;
 
     // 그래프
     resChart.innerHTML = buildQuadrantSVG(an) + buildAxisBars(an);
-    chartDesc.textContent = '사분면 그래프. 불안 ' + an.anxPct + '점(' + BANDS[an.anxLevel].label + '), 회피 ' + an.avoPct + '점(' + BANDS[an.avoLevel].label + '). ' +
-      (nei.length === 1 ? primary.name + '과 ' + TYPES[nei[0]].name + ' 사이.' : (nei.length > 1 ? primary.name + ' 쪽, 두 유형 사이.' : primary.name + '으로 나타남.'));
+    var summary;
+    if (nei.length === 1) summary = T('js.res.summaryOne', { a: primary.name, b: typeOf(nei[0]).name }, primary.name + '과 ' + typeOf(nei[0]).name + ' 사이.');
+    else if (nei.length > 1) summary = T('js.res.summaryMany', { a: primary.name }, primary.name + ' 쪽, 두 유형 사이.');
+    else summary = T('js.res.summaryNone', { a: primary.name }, primary.name + '으로 나타남.');
+    chartDesc.textContent = T('js.res.chartDesc', {
+      anxPct: an.anxPct, anxBand: bandLabel(an.anxLevel), avoPct: an.avoPct, avoBand: bandLabel(an.avoLevel), summary: summary
+    }, '사분면 그래프. 불안 ' + an.anxPct + '점(' + bandLabel(an.anxLevel) + '), 회피 ' + an.avoPct + '점(' + bandLabel(an.avoLevel) + '). ' + summary);
 
     // 점수표
     var rows = AXES.map(function (axis) {
       var s = sums[axis];
       var pct = pctOf(s);
       var level = levelOf(pct);
-      var info = AXIS_INFO[axis];
+      var name = axisName(axis);
+      var en = axisEn(axis);
       var side = axis === 'ANX' ? an.anxHigh : an.avoHigh;
-      var tag = level === 'B' ? '<span class="tag-near">경계</span>' : '';
+      var tag = level === 'B' ? '<span class="tag-near">' + bandLabel('B') + '</span>' : '';
       return '<tr' + (level === 'B' ? ' class="row-border"' : '') + '>' +
-        '<td><div class="state-cell"><span class="code-chip code-' + axis.toLowerCase() + '">' + info.ko + '</span>' +
-          '<span class="state-label"><b>' + info.ko + ' <small class="axis-en">' + info.en + '</small>' + tag + '</b>' +
-          '<small>' + info.desc + '</small></span></div></td>' +
+        '<td><div class="state-cell"><span class="code-chip code-' + axis.toLowerCase() + '">' + name + '</span>' +
+          '<span class="state-label"><b>' + name + (en ? ' <small class="axis-en">' + en + '</small>' : '') + tag + '</b>' +
+          '<small>' + axisDesc(axis) + '</small></span></div></td>' +
         '<td class="num">' + s + '</td>' +
         '<td class="num"><span class="pct">' + pct + '</span></td>' +
-        '<td>' + bandPill(level) + '<small class="side-note">' + (side ? '높음 쪽' : '낮음 쪽') + '</small></td>' +
+        '<td>' + bandPill(level) + '<small class="side-note">' + (side ? T('band.highSide', null, '높음 쪽') : T('band.lowSide', null, '낮음 쪽')) + '</small></td>' +
       '</tr>';
     }).join('');
     resTableBody.innerHTML = rows;
 
     // 유형 해설
     var blocks = [];
-    blocks.push(typeBlockHTML(an.primary, '나의 애착유형', true, false));
+    blocks.push(typeBlockHTML(an.primary, T('js.res.rolePrimary', null, '나의 애착유형'), true, false));
     nei.forEach(function (code) {
-      blocks.push(typeBlockHTML(code, nei.length === 1 ? '함께 살펴볼 유형' : '가까운 유형', false, nei.length > 1));
+      blocks.push(typeBlockHTML(code, nei.length === 1 ? T('js.res.roleTogether', null, '함께 살펴볼 유형') : T('js.res.roleNear', null, '가까운 유형'), false, nei.length > 1));
     });
     resTypeArea.innerHTML = blocks.join('');
 
     // 네 유형 한눈에
     var allRows = TYPE_ORDER.map(function (code) {
-      var t = TYPES[code];
+      var t = typeOf(code);
       var isPrimary = code === an.primary;
       var isNeighbor = nei.indexOf(code) !== -1;
-      var badge = isPrimary ? '<span class="tag-top">지금 나</span>' : (isNeighbor ? '<span class="tag-near">가까운 유형</span>' : '');
+      var badge = isPrimary ? '<span class="tag-top">' + T('js.res.tagTop', null, '지금 나') + '</span>' : (isNeighbor ? '<span class="tag-near">' + T('js.res.tagNear', null, '가까운 유형') + '</span>' : '');
       return '<li class="' + (isPrimary ? 'is-current' : '') + '">' +
-        '<span class="sr-code type-dot type-' + code + '" aria-hidden="true">' + t.name.slice(0, 2) + '</span>' +
+        '<span class="sr-code type-dot type-' + code + '" aria-hidden="true">' + typeBadge(code) + '</span>' +
         '<div class="sr-info"><p class="sr-name">' + t.name + ' <small>' + t.axes + '</small>' + badge + '</p>' +
           '<p class="sr-desc">' + t.shortDesc + '</p></div>' +
       '</li>';
     }).join('');
     resAllTypes.innerHTML = allRows;
 
-    document.title = resTitle.textContent + ' · 애착유형 한 장';
+    document.title = T('js.res.docTitle', { name: resTitle.textContent }, resTitle.textContent + ' · 애착유형 한 장');
   }
 
   /* ---------- link copy ---------- */
@@ -708,10 +761,10 @@
 
   btnLink.addEventListener('click', function () {
     if (!currentSums) return;
-    var url = location.origin + location.pathname + '#r=' + currentSums.ANX + '-' + currentSums.AVO;
+    var url = location.origin + location.pathname + location.search + '#r=' + currentSums.ANX + '-' + currentSums.AVO;
     function done(ok) {
-      if (ok) toast('결과 링크를 복사했어요');
-      else toast('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.');
+      if (ok) toast(T('js.res.toastCopied', null, '결과 링크를 복사했어요'));
+      else toast(T('js.res.toastCopyfail', null, '복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.'));
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(fallbackCopy(url)); });
@@ -723,7 +776,7 @@
   btnRetry.addEventListener('click', function () {
     var hasAnswers = answers.some(function (a) { return a !== null; });
     if (hasAnswers && !isSharedView) {
-      if (!window.confirm('지금 결과를 지우고 처음부터 다시 시작할까요?')) return;
+      if (!window.confirm(T('js.confirm.retry', null, '지금 결과를 지우고 처음부터 다시 시작할까요?'))) return;
     }
     clearAnswers();
     currentSums = null;
@@ -787,6 +840,16 @@
     ctx.fillText(text, x, y);
   }
 
+  function drawTextFit(ctx, text, x, y, size, weight, color, align, maxWidth) {
+    var s = size;
+    setFont(ctx, s, weight);
+    while (s > 12 && ctx.measureText(text).width > maxWidth) {
+      s -= 1;
+      setFont(ctx, s, weight);
+    }
+    drawText(ctx, text, x, y, s, weight, color, align);
+  }
+
   function wrapLines(ctx, text, maxWidth) {
     var words = text.split(' ');
     var lines = [];
@@ -842,8 +905,8 @@
 
     // 머리말
     drawLogoMark(ctx, 104, 98, 86);
-    drawText(ctx, '애착유형 한 장', 210, 140, 38, 800, '#2A1C20', 'left');
-    drawText(ctx, '불안과 회피로 보는 내 관계', 210, 182, 23, 600, '#8A7B7F', 'left');
+    drawTextFit(ctx, T('card.brand', null, '애착유형 한 장'), 210, 140, 38, 800, '#2A1C20', 'left', 560);
+    drawTextFit(ctx, T('card.sub', null, '불안과 회피로 보는 내 관계'), 210, 182, 23, 600, '#8A7B7F', 'left', 640);
 
     var d = new Date();
     var dateStr = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
@@ -855,21 +918,24 @@
 
     // 제목
     var nei = an.neighbors;
-    var eyebrow = an.borderline ? '나의 애착유형 · 두 유형 사이' : '나의 애착유형';
+    var tp = typeOf(an.primary);
+    var eyebrow = an.borderline ? T('card.myTypeBorder', null, '나의 애착유형 · 두 유형 사이') : T('card.myType', null, '나의 애착유형');
     drawText(ctx, eyebrow, 104, 302, 30, 800, '#8F2444', 'left');
 
-    var title = TYPES[an.primary].name;
-    if (nei.length === 1) title = title + ' · ' + TYPES[nei[0]].name + ' 사이';
-    else if (nei.length > 1) title = title + ' · 두 유형 사이';
+    var title = tp.name;
+    if (nei.length === 1) title = T('card.betweenOne', { a: tp.name, b: typeOf(nei[0]).name }, tp.name + ' · ' + typeOf(nei[0]).name + ' 사이');
+    else if (nei.length > 1) title = T('card.betweenMany', { a: tp.name }, tp.name + ' · 두 유형 사이');
     var titleSize = 88;
     setFont(ctx, titleSize, 800);
-    var titleW = ctx.measureText(title).width;
-    if (titleW > 864) titleSize = Math.max(48, Math.floor(88 * 864 / titleW));
+    while (titleSize > 36 && ctx.measureText(title).width > 864) {
+      titleSize -= 2;
+      setFont(ctx, titleSize, 800);
+    }
     drawText(ctx, title, 104, 410, titleSize, 800, '#2A1C20', 'left');
 
     // 한 줄 소개 (최대 2줄)
     setFont(ctx, 30, 700);
-    var tagLines = wrapLines(ctx, TYPES[an.primary].tagline, 864).slice(0, 2);
+    var tagLines = wrapLines(ctx, tp.tagline, 864).slice(0, 2);
     tagLines.forEach(function (ln, i) {
       drawText(ctx, ln, 104, 470 + i * 44, 30, 700, '#8F2444', 'left');
     });
@@ -915,10 +981,10 @@
 
     // 사분면 이름
     var labels = [
-      { code: 'avoidant', name: '회피형', x: qx0 + 16, y: qy0 + 36, anchor: 'left' },
-      { code: 'fearful',  name: '혼란형', x: qx0 + qs - 16, y: qy0 + 36, anchor: 'right' },
-      { code: 'secure',   name: '안정형', x: qx0 + 16, y: qy0 + qs - 20, anchor: 'left' },
-      { code: 'anxious',  name: '불안형', x: qx0 + qs - 16, y: qy0 + qs - 20, anchor: 'right' }
+      { code: 'avoidant', name: quadName('avoidant'), x: qx0 + 16, y: qy0 + 36, anchor: 'left' },
+      { code: 'fearful',  name: quadName('fearful'),  x: qx0 + qs - 16, y: qy0 + 36, anchor: 'right' },
+      { code: 'secure',   name: quadName('secure'),   x: qx0 + 16, y: qy0 + qs - 20, anchor: 'left' },
+      { code: 'anxious',  name: quadName('anxious'),  x: qx0 + qs - 16, y: qy0 + qs - 20, anchor: 'right' }
     ];
     labels.forEach(function (lb) {
       var isMain = lb.code === an.primary;
@@ -931,24 +997,24 @@
     ctx.beginPath(); ctx.arc(dx, dy, 30, 0, Math.PI * 2); ctx.fillStyle = 'rgba(143,36,68,0.16)'; ctx.fill();
     ctx.beginPath(); ctx.arc(dx, dy, 17, 0, Math.PI * 2); ctx.fillStyle = '#8F2444'; ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = '#FFFDF9'; ctx.stroke();
-    drawText(ctx, '나', dx, dy + 8, 20, 800, '#FFFDF9', 'center');
+    drawText(ctx, T('card.me', null, '나'), dx, dy + 8, 20, 800, '#FFFDF9', 'center');
 
     // 축 이름 (아래는 불안, 왼쪽은 회피)
-    drawText(ctx, '불안 →', qx0 + qs / 2, qy0 + qs + 44, 24, 800, '#584A4E', 'center');
+    drawText(ctx, T('card.anxAxis', null, '불안 →'), qx0 + qs / 2, qy0 + qs + 44, 24, 800, '#584A4E', 'center');
     ctx.save();
     ctx.translate(qx0 - 22, qy0 + qs / 2);
     ctx.rotate(-Math.PI / 2);
-    drawText(ctx, '회피 →', 0, 0, 24, 800, '#584A4E', 'center');
+    drawText(ctx, T('card.avoAxis', null, '회피 →'), 0, 0, 24, 800, '#584A4E', 'center');
     ctx.restore();
 
     // 오른쪽 패널: 두 축 점수
     var rx = 560, rw = 400;
-    drawText(ctx, '두 축 점수', rx, 650, 26, 800, '#8F2444', 'left');
-    [['ANX', an.anxPct, an.anxLevel, '불안'], ['AVO', an.avoPct, an.avoLevel, '회피']].forEach(function (row, i) {
+    drawText(ctx, T('card.scoresTitle', null, '두 축 점수'), rx, 650, 26, 800, '#8F2444', 'left');
+    [['ANX', an.anxPct, an.anxLevel, axisName('ANX')], ['AVO', an.avoPct, an.avoLevel, axisName('AVO')]].forEach(function (row, i) {
       var base = 730 + i * 170;
       drawText(ctx, row[3], rx, base, 34, 800, '#2A1C20', 'left');
-      drawText(ctx, row[1] + '점', rx + rw, base, 40, 800, '#8F2444', 'right');
-      drawText(ctx, BANDS[row[2]].label + ' (' + row[1] + '/100)', rx, base + 38, 23, 700, '#8A7B7F', 'left');
+      drawText(ctx, T('card.pts', { pct: row[1] }, row[1] + '점'), rx + rw, base, 40, 800, '#8F2444', 'right');
+      drawText(ctx, T('card.bandScore', { band: bandLabel(row[2]), pct: row[1] }, bandLabel(row[2]) + ' (' + row[1] + '/100)'), rx, base + 38, 23, 700, '#8A7B7F', 'left');
       // 막대
       rr(ctx, rx, base + 56, rw, 24, 12);
       ctx.fillStyle = '#EBE0D8'; ctx.fill();
@@ -958,7 +1024,7 @@
       ctx.strokeStyle = '#584A4E'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(rx + rw / 2, base + 50); ctx.lineTo(rx + rw / 2, base + 86); ctx.stroke();
     });
-    drawText(ctx, '가운데 선 = 50점 (자체 기준)', rx, 1100, 21, 600, '#8A7B7F', 'left');
+    drawTextFit(ctx, T('card.midNote', null, '가운데 선 = 50점 (자체 기준)'), rx, 1100, 21, 600, '#8A7B7F', 'left', rw);
 
     // 아래 구분선
     ctx.strokeStyle = '#E9DCD2';
@@ -966,10 +1032,10 @@
     ctx.beginPath(); ctx.moveTo(104, 1132); ctx.lineTo(976, 1132); ctx.stroke();
 
     // 바닥글
-    drawText(ctx, 'sangwonjung19990913.github.io/attachment-han-jang', 104, 1186, 25, 800, '#8F2444', 'left');
-    drawText(ctx, '24문항 · 무료 테스트', 976, 1186, 22, 600, '#8A7B7F', 'right');
-    drawText(ctx, '오락·자기이해를 위한 자체 제작 무료 테스트예요.', 104, 1232, 21, 500, '#8A7B7F', 'left');
-    drawText(ctx, '표준화된 심리검사·의학적 진단이 아니에요.', 104, 1262, 21, 500, '#8A7B7F', 'left');
+    drawText(ctx, 'sangwonjung19990913.github.io/attachment-han-jang', 104, 1186, 24, 800, '#8F2444', 'left');
+    drawTextFit(ctx, T('card.footerRight', null, '24문항 · 무료 테스트'), 976, 1186, 22, 600, '#8A7B7F', 'right', 220);
+    drawTextFit(ctx, T('card.d1', null, '오락·자기이해를 위한 자체 제작 무료 테스트예요.'), 104, 1232, 21, 500, '#8A7B7F', 'left', 864);
+    drawTextFit(ctx, T('card.d2', null, '표준화된 심리검사·의학적 진단이 아니에요.'), 104, 1262, 21, 500, '#8A7B7F', 'left', 864);
 
     return canvas;
   }
@@ -1080,9 +1146,24 @@
     }
   });
 
+  /* ---------- language change (진행 상태·응답·결과 유지) ---------- */
+
+  function onLangChange() {
+    refreshOptionLabels();
+    if (currentView === 'test') {
+      renderQuestion();
+    } else if (currentView === 'result') {
+      if (currentSums) renderResult(currentSums, { shared: isSharedView });
+    } else {
+      document.title = T('meta.title', null, DEFAULT_TITLE);
+    }
+  }
+  if (I18N && I18N.onChange) I18N.onChange(onLangChange);
+
   /* ---------- init ---------- */
 
   buildOptions();
+  refreshOptionLabels();
 
   var sharedOnLoad = readSharedFromHash();
   if (sharedOnLoad) {
@@ -1106,6 +1187,9 @@
     analyze: analyze,
     pctOf: pctOf,
     levelOf: levelOf,
-    renderCardDataURL: renderCardDataURL
+    renderCardDataURL: renderCardDataURL,
+    getLang: langNow,
+    itemText: itemText,
+    typeOf: typeOf
   };
 })();

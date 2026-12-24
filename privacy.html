@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>개인정보 처리방침 — 애착유형 한 장</title>
-  <meta name="description" content="애착유형 한 장의 개인정보 처리방침. 응답·점수·결과 공유 해시(#r=…)·개인정보는 기기 안에서만 처리되고 전송되지 않으며, 방문 통계는 Google Analytics 4로 페이지 경로만 익명 집계합니다.">
+  <title data-i18n="pv.title">개인정보 처리방침 — 애착유형 한 장</title>
+  <meta name="description" content="애착유형 한 장의 개인정보 처리방침. 응답·점수·결과 공유 해시(#r=…)·개인정보는 기기 안에서만 처리되고 전송되지 않으며, 방문 통계는 Google Analytics 4로 페이지 경로만 익명 집계합니다." data-i18n-content="pv.desc">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#F7F2EA">
   <link rel="canonical" href="https://sangwonjung19990913.github.io/attachment-han-jang/privacy.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261224-i18n1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="애착유형 한 장">
   <meta property="og:locale" content="ko_KR">
@@ -21,38 +21,46 @@
   <meta property="og:image" content="https://sangwonjung19990913.github.io/attachment-han-jang/assets/og-share.jpg">
   <!-- 방문 통계: Google Analytics 4 — analytics.js 가 gtag.js 를 불러오며, 주소에서 쿼리스트링·#해시를 뗀 페이지 경로만 보냄 -->
   <script src="analytics.js?v=20261224-ga1"></script>
+  <script src="i18n.js?v=20261224-i18n1"></script>
+  <script src="i18n-privacy.js?v=20261224-i18n1"></script>
 </head>
 <body data-view="home">
-  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <a class="skip-link" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./" aria-label="애착유형 한 장 — 처음으로">
+      <a class="brand" href="./" aria-label="애착유형 한 장 — 처음으로" data-i18n-aria-label="brand.aria">
         <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
           <rect width="48" height="48" rx="14" fill="#8F2444"/>
           <circle cx="19" cy="24" r="10" fill="none" stroke="#F7F2EA" stroke-width="3.4"/>
           <circle cx="29" cy="24" r="10" fill="none" stroke="#E8826F" stroke-width="3.4"/>
         </svg>
-        <span class="brand-text">애착유형 한 장</span>
+        <span class="brand-text" data-i18n="brand.name">애착유형 한 장</span>
       </a>
-      <a class="btn btn-ghost btn-sm" href="./">검사하러 가기</a>
+      <div class="lang-bar" data-lang-bar role="group" aria-label="언어" data-i18n-aria-label="lang.label"></div>
+      <a class="btn btn-ghost btn-sm header-cta" href="./" data-i18n="pv.cta">검사하러 가기</a>
     </div>
   </header>
 
   <main id="main" class="container page-wrap">
-    <p class="section-kicker">PRIVACY</p>
-    <h1 class="page-title">개인정보 처리방침</h1>
-    <p class="page-lead">
+    <p class="section-kicker" data-i18n="pv.kicker">PRIVACY</p>
+    <h1 class="page-title" data-i18n="pv.h1">개인정보 처리방침</h1>
+    <p class="page-lead" data-i18n="pv.lead">
       「애착유형 한 장」은 응답을 서버로 보내지 않아요. 방문 통계(Google Analytics 4)는 페이지 경로만 익명으로 집계해요. 아래 내용은 이 사이트가 정보를 어떻게 다루는지 짧게 정리한 것이에요.
       시행일: 2026년 12월 24일
     </p>
 
+    <div class="card page-body pv-only-i18n">
+      <p data-i18n-html="pv.summary"></p>
+      <p class="pv-note" data-i18n="pv.note"></p>
+    </div>
+
     <div class="card page-body">
       <section>
-        <h2>1. 수집하는 개인정보</h2>
+        <h2 data-i18n="pv.s1">1. 수집하는 개인정보</h2>
         <p>없어요. 이 사이트는 회원가입, 로그인, 이름·이메일·전화번호 같은 개인정보 입력을 받지 않아요. 방문 통계로는 익명 페이지 조회만 집계해요(3항).</p>
       </section>
       <section>
-        <h2>2. 응답은 어떻게 처리되나요?</h2>
+        <h2 data-i18n="pv.s2">2. 응답은 어떻게 처리되나요?</h2>
         <ul>
           <li>24문항의 응답은 <strong>내 브라우저(기기) 안에서만</strong> 메모리에 잠시 머물며 채점돼요.</li>
           <li>응답과 결과를 서버로 전송하거나 어디에도 저장하지 않아요. 방문 통계로도 보내지 않아요.</li>
@@ -61,7 +69,7 @@
         </ul>
       </section>
       <section>
-        <h2>3. 방문 통계 — Google Analytics 4 (쿠키·저장소)</h2>
+        <h2 data-i18n="pv.s3">3. 방문 통계 — Google Analytics 4 (쿠키·저장소)</h2>
         <p>사이트에 몇 명이 들어오고 어느 페이지를 열었는지 알기 위해 Google Analytics 4(Google LLC, 측정 ID <code>G-FX72PQJCMX</code>)를 사용해요. 방문 통계로 Google에 전송되는 것은 ① 어떤 페이지만 열었는지(페이지 경로) ② 대략적인 기기·브라우저·운영체제·화면 크기 ③ 대략적인 지역(IP 주소로 추정) ④ 어느 경로로 들어왔는지(이전 페이지 주소) ⑤ 페이지 체류 시간 같은 익명 방문 통계예요.</p>
         <p>테스트 문항의 응답, 점수, 결과 공유 해시(<code>#r=…</code>), 이름·이메일·전화번호 같은 개인정보는 Google에 전송하지 않아요. 주소에 붙는 <code>#</code> 뒤의 결과 공유 해시와 물음표 뒤의 쿼리스트링을 떼고 페이지 경로만 보내기 때문이에요.</p>
         <ul>
@@ -73,14 +81,14 @@
         </ul>
       </section>
       <section>
-        <h2>4. 결과 링크에 대하여</h2>
+        <h2 data-i18n="pv.s4">4. 결과 링크에 대하여</h2>
         <p>
           결과 화면에서 ‘링크 복사’를 누르면 주소 끝에 <code>#r=30-18</code>처럼 두 숫자(불안·회피 합계 점수, 각 0~48)가 붙은 링크가 복사돼요.
           이 링크를 누군가에게 보내면 그 숫자도 함께 보여요. 링크를 복사하지 않으면 점수는 주소에 담기지 않아요. 이 링크를 열어도 방문 통계에는 <code>#</code> 뒤의 점수를 떼고 페이지 경로만 보내요.
         </p>
       </section>
       <section>
-        <h2>5. 쿠팡 파트너스 제휴 링크(광고)</h2>
+        <h2 data-i18n="pv.s5">5. 쿠팡 파트너스 제휴 링크(광고)</h2>
         <p>
           결과 화면 아래에는 <strong>쿠팡 파트너스 제휴 링크</strong>(제휴 활동 및 일정액의 수수료 고지 포함)가 있어요.
           이 링크는 쿠팡 파트너스 활동의 일환으로, 누르면 쿠팡으로 이동하며 그때부터는 쿠팡의 개인정보 처리방침이 적용돼요.
@@ -88,24 +96,24 @@
         </p>
       </section>
       <section>
-        <h2>6. 호스팅</h2>
+        <h2 data-i18n="pv.s6">6. 호스팅</h2>
         <p>
           이 사이트는 GitHub Pages(https://sangwonjung19990913.github.io/attachment-han-jang/)에서 제공돼요.
           페이지를 불러올 때 GitHub가 접속 기록(IP 주소, 브라우저 정보 등)을 자체 정책에 따라 처리할 수 있으며, 이는 GitHub의 개인정보처리방침을 따릅니다.
         </p>
       </section>
       <section>
-        <h2>7. 제3자 제공</h2>
+        <h2 data-i18n="pv.s7">7. 제3자 제공</h2>
         <p>방문 통계를 위해 Google LLC에 페이지 경로 같은 익명 방문 정보가 전송되는 것(3항) 외에는 제3자에게 제공하는 정보가 없어요. 테스트 응답·점수·결과 공유 해시·개인정보는 제공하지 않아요.</p>
       </section>
       <section>
-        <h2>8. 문의</h2>
+        <h2 data-i18n="pv.s8">8. 문의</h2>
         <p>
           사이트 내용에 대한 의견이나 오류 제보는 GitHub 저장소 이슈(<a href="https://github.com/sangwonjung19990913/attachment-han-jang/issues" rel="noopener" target="_blank">github.com/sangwonjung19990913/attachment-han-jang/issues</a>)로 남겨 주세요.
         </p>
       </section>
       <section>
-        <h2>9. 안내</h2>
+        <h2 data-i18n="pv.s9">9. 안내</h2>
         <p>
           「애착유형 한 장」은 오락·자기이해를 위한 자체 제작 무료 테스트예요.
           표준화된 심리검사나 의학적 진단이 아니며, 상대를 진단하는 도구가 아니에요.
@@ -113,7 +121,7 @@
       </section>
     </div>
 
-    <p class="page-footer-note">© 2026 애착유형 한 장 · <a href="./">처음으로</a></p>
+    <p class="page-footer-note"><span data-i18n="footer.copy">© 2026 애착유형 한 장</span> · <a href="./" data-i18n="pv.back">처음으로</a></p>
   </main>
 </body>
 </html>
