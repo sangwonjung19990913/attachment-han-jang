@@ -465,11 +465,52 @@
           </div>
         </div>
 
-        <!-- ===== 제휴 아이템 영역 =====
-             결과 화면 아래에 쿠팡 파트너스 등 제휴 상품·링크가 들어갈 자리입니다.
-             지금은 비어 있어(:empty) 화면에 표시되지 않습니다.
-             다음 작업에서 이 안에 상품 카드(.affiliate-card)와 대가성 문구(.affiliate-disclosure)를 채웁니다. -->
-        <section class="affiliate-slot" id="affiliate-slot" data-affiliate-slot="result" aria-label="제휴 아이템"></section>
+        <!-- ===== 제휴 아이템 영역 (결과 화면 전용 · 쿠팡 파트너스 광고) ===== -->
+        <section class="affiliate-slot" id="affiliate-slot" data-affiliate-slot="result" aria-labelledby="affiliate-title">
+          <span class="affiliate-chip">[광고] · 쿠팡 파트너스</span>
+          <h2 id="affiliate-title">이 결과와 함께 보면 좋은 것</h2>
+          <p class="affiliate-lead">애착유형 결과를 곁들여 볼 만한 책과 기록 아이템 세 가지예요.</p>
+          <ul class="affiliate-grid">
+            <li>
+              <a class="affiliate-card" href="https://link.coupang.com/a/jJx43Nre7E?subId=attachment" target="_blank" rel="sponsored noopener noreferrer" data-item-id="book_love">
+                <img src="assets/attachment/items/book-love.jpg" alt="왜 내 사랑은 이렇게 힘들까 책 표지" width="400" height="586">
+                <span class="affiliate-body">
+                  <span class="affiliate-tag">애착 유형 안내서</span>
+                  <span class="affiliate-name">왜 내 사랑은 이렇게 힘들까</span>
+                  <span class="affiliate-desc">애착의 네 가지 유형과 치유에 대하여 · 다이앤 풀 헬러</span>
+                  <span class="affiliate-price">16,200원 <span>· 로켓배송</span></span>
+                  <span class="affiliate-cta">보러 가기 <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="affiliate-card" href="https://link.coupang.com/a/jJx8FgIKgm?subId=attachment" target="_blank" rel="sponsored noopener noreferrer" data-item-id="book_class">
+                <img src="assets/attachment/items/book-class.jpg" alt="애착수업 책 표지" width="400" height="598">
+                <span class="affiliate-body">
+                  <span class="affiliate-tag">애착 심리 입문</span>
+                  <span class="affiliate-name">애착수업</span>
+                  <span class="affiliate-desc">나를 돌보는 게 서툰 어른을 위한 · 오카다 다카시</span>
+                  <span class="affiliate-price">16,200원 <span>· 로켓배송</span></span>
+                  <span class="affiliate-cta">보러 가기 <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="affiliate-card" href="https://link.coupang.com/a/jJx98jkLdY?subId=attachment" target="_blank" rel="sponsored noopener noreferrer" data-item-id="diary">
+                <img src="assets/attachment/items/diary.jpg" alt="아이코닉 일상집 조각일기 감정일기장" width="400" height="400">
+                <span class="affiliate-body">
+                  <span class="affiliate-tag">감정 기록</span>
+                  <span class="affiliate-name">아이코닉 일상집 조각일기 감정일기장</span>
+                  <span class="affiliate-desc">하루의 감정을 한 조각씩 적는 감정 일기장 · 04네이비</span>
+                  <span class="affiliate-price">8,800원 <span>· 로켓배송</span></span>
+                  <span class="affiliate-cta">보러 가기 <span aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          <p class="affiliate-note">가격·재고는 2026년 12월 24일 확인 기준이며 바뀔 수 있어요. 아이템은 선택지를 소개하는 것으로, 특정 효과를 보장하지 않아요.</p>
+          <p class="affiliate-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+        </section>
 
         <p class="result-disclaimer">
           이 결과는 오락·자기이해를 위한 자체 제작 무료 테스트의 참고 자료예요. 표준화된 심리검사가 아니며,

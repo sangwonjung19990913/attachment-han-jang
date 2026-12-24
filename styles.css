@@ -1173,8 +1173,21 @@ body[data-view="test"] .header-cta { visibility: hidden; }
   padding: 20px;
 }
 .affiliate-slot h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.affiliate-slot .affiliate-chip {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7A2A1A;
+  background: var(--coral-soft);
+  border: 1px solid #F0C2B4;
+  padding: 2px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
 .affiliate-slot .affiliate-lead { margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
 .affiliate-slot .affiliate-grid { margin-top: 14px; display: grid; gap: 10px; }
+.affiliate-slot .affiliate-grid > li { display: block; }
 .affiliate-slot .affiliate-card {
   display: flex;
   gap: 12px;
@@ -1185,19 +1198,27 @@ body[data-view="test"] .header-cta { visibility: hidden; }
   background: #FFFFFF;
   text-decoration: none;
   color: var(--ink);
+  transition: border-color .15s ease;
 }
+.affiliate-slot .affiliate-card:hover { border-color: var(--rose-2); }
 .affiliate-slot .affiliate-card img {
   flex: none;
   width: 68px;
-  height: 68px;
+  height: 88px;
   object-fit: cover;
+  object-position: center;
   border-radius: 12px;
   background: var(--bg-soft);
 }
-.affiliate-slot .affiliate-card .affiliate-name { font-size: 14.5px; font-weight: 700; line-height: 1.45; }
-.affiliate-slot .affiliate-card .affiliate-price { margin-top: 2px; font-size: 14px; font-weight: 800; color: var(--coral); }
-.affiliate-slot .affiliate-card .affiliate-cta { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--rose); }
-.affiliate-disclosure { margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+.affiliate-slot .affiliate-card .affiliate-body { flex: 1; min-width: 0; display: block; }
+.affiliate-slot .affiliate-card .affiliate-tag { display: block; font-size: 11px; font-weight: 800; color: var(--coral); letter-spacing: 0.02em; }
+.affiliate-slot .affiliate-card .affiliate-name { display: block; margin-top: 2px; font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+.affiliate-slot .affiliate-card .affiliate-desc { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.affiliate-slot .affiliate-card .affiliate-price { display: block; margin-top: 2px; font-size: 14px; font-weight: 800; color: var(--coral); }
+.affiliate-slot .affiliate-card .affiliate-price span { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.affiliate-slot .affiliate-card .affiliate-cta { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--rose); }
+.affiliate-note { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+.affiliate-disclosure { margin-top: 6px; font-size: 12px; line-height: 1.6; color: var(--ink-2); font-weight: 600; }
 
 @media (min-width: 640px) {
   .affiliate-slot .affiliate-grid { grid-template-columns: repeat(2, 1fr); }
